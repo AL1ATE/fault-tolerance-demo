@@ -1,0 +1,20 @@
+groups:
+  - name: demo-alerts
+    rules:
+      - alert: BackendServiceDown
+        expr: up{job="demo-backend"} == 0
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Backend service is down"
+          description: "Prometheus cannot scrape backend service"
+
+      - alert: BackendServiceUnhealthy
+        expr: app_health_status == 0
+        for: 5s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Backend service is unhealthy"
+          description: "Backend health check reports unhealthy status"
