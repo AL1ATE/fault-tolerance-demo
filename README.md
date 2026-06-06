@@ -51,7 +51,7 @@ Docker Compose автоматически перезапускает Backend п�
 ## Клонирование репозитория
 
 ```bash
-git clone https://github.com/USERNAME/fault-tolerance-demo.git
+git clone https://github.com/AL1ATE/fault-tolerance-demo.git
 ```
 
 Перейти в директорию проекта:
@@ -59,8 +59,6 @@ git clone https://github.com/USERNAME/fault-tolerance-demo.git
 ```bash
 cd fault-tolerance-demo
 ```
-
----
 
 # Запуск проекта
 
@@ -83,8 +81,6 @@ docker compose up --build
 | Alertmanager       | http://localhost:9093         |
 | Grafana            | http://localhost:3000         |
 
----
-
 # Проверка работы Backend
 
 Открыть:
@@ -102,7 +98,6 @@ http://localhost:8000
 }
 ```
 
----
 
 # Проверка Health Check
 
@@ -120,8 +115,6 @@ http://localhost:8000/health
 }
 ```
 
----
-
 # Проверка метрик
 
 Открыть:
@@ -132,7 +125,6 @@ http://localhost:8000/metrics
 
 Должны отображаться метрики Prometheus.
 
----
 
 # Проверка Prometheus
 
@@ -170,7 +162,7 @@ up{job="demo-backend"}
 
 Нажать кнопку **Execute**.
 
-Ожидаемый результат:
+Ожидаемый результат на графике:
 
 ```text
 1
@@ -189,8 +181,6 @@ app_health_status
 ```text
 1
 ```
-
----
 
 # Проверка Grafana
 
@@ -247,8 +237,6 @@ Run Query
 up{job="demo-backend"}
 ```
 
----
-
 # Имитация отказа приложения
 
 Выполнить:
@@ -293,7 +281,6 @@ app_health_status
 0
 ```
 
----
 
 # Проверка Alert Rules
 
@@ -309,7 +296,6 @@ http://localhost:9090/alerts
 BackendServiceUnhealthy
 ```
 
----
 
 # Проверка Alertmanager
 
@@ -325,7 +311,6 @@ http://localhost:9093
 BackendServiceUnhealthy
 ```
 
----
 
 # Ручное восстановление приложения
 
@@ -349,8 +334,6 @@ curl http://localhost:8000/health
 }
 ```
 
----
-
 # Имитация полного падения приложения
 
 Выполнить:
@@ -369,7 +352,6 @@ curl: (52) Empty reply from server
 
 Backend аварийно завершает процесс и не успевает вернуть HTTP-ответ.
 
----
 
 # Демонстрация Self-Healing
 
@@ -424,247 +406,6 @@ curl http://localhost:8000/health
   "status": "healthy"
 }
 ```
-
----
-
-# Сценарий демонстрации на защите
-
-## Шаг 1
-
-Показать структуру проекта.
-
----
-
-## Шаг 2
-
-Запустить проект:
-
-```bash
-docker compose up --build
-```
-
----
-
-## Шаг 3
-
-Открыть Backend:
-
-```text
-http://localhost:8000
-```
-
----
-
-## Шаг 4
-
-Открыть Health Check:
-
-```text
-http://localhost:8000/health
-```
-
----
-
-## Шаг 5
-
-Открыть Metrics:
-
-```text
-http://localhost:8000/metrics
-```
-
----
-
-## Шаг 6
-
-Открыть Prometheus Targets:
-
-```text
-http://localhost:9090/targets
-```
-
-Показать статус:
-
-```text
-UP
-```
-
----
-
-## Шаг 7
-
-Открыть Prometheus:
-
-```text
-http://localhost:9090
-```
-
-Выполнить:
-
-```text
-app_health_status
-```
-
-Показать значение:
-
-```text
-1
-```
-
----
-
-## Шаг 8
-
-Открыть Grafana:
-
-```text
-http://localhost:3000
-```
-
-Выполнить запрос:
-
-```text
-app_health_status
-```
-
-Показать график.
-
----
-
-## Шаг 9
-
-Сымитировать отказ:
-
-```bash
-curl http://localhost:8000/fail
-```
-
----
-
-## Шаг 10
-
-Показать:
-
-```text
-http://localhost:8000/health
-```
-
-Статус должен стать:
-
-```text
-unhealthy
-```
-
----
-
-## Шаг 11
-
-Открыть:
-
-```text
-http://localhost:9090/alerts
-```
-
-Показать alert.
-
----
-
-## Шаг 12
-
-Открыть:
-
-```text
-http://localhost:9093
-```
-
-Показать Alertmanager.
-
----
-
-## Шаг 13
-
-Сымитировать полный сбой:
-
-```bash
-curl http://localhost:8000/crash
-```
-
----
-
-## Шаг 14
-
-Проверить перезапуск:
-
-```bash
-docker inspect demo-backend --format='{{.RestartCount}}'
-```
-
----
-
-## Шаг 15
-
-Снова проверить:
-
-```bash
-curl http://localhost:8000/health
-```
-
-Показать восстановление сервиса.
-
----
-
-# Где в проекте Self-Healing
-
-Self-Healing реализован через автоматический перезапуск контейнера.
-
-Последовательность работы:
-
-```text
-Сбой приложения
-        ↓
-Контейнер завершается
-        ↓
-Docker Compose обнаруживает остановку
-        ↓
-restart: always
-        ↓
-Контейнер автоматически запускается заново
-        ↓
-Сервис снова становится доступным
-```
-
----
-
-# Ограничения проекта
-
-Проект является учебной демонстрацией.
-
-Ограничения:
-
-* используется один backend-контейнер;
-* отсутствует балансировщик нагрузки;
-* отсутствует репликация;
-* отсутствует Kubernetes;
-* отсутствует отправка уведомлений в Telegram, Email и Slack;
-* отсутствует распределённая инфраструктура.
-
----
-
-# Как это реализуется в промышленной среде
-
-Обычно используются:
-
-* Kubernetes Deployment;
-* livenessProbe;
-* readinessProbe;
-* несколько реплик приложения;
-* Service;
-* Ingress;
-* Prometheus Operator;
-* Grafana Dashboards;
-* Alertmanager Integrations.
-
----
 
 # Остановка проекта
 
